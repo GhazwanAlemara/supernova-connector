@@ -1,0 +1,8 @@
+README.md
+pyproject.toml
+supernova_connector.py
+supernova_connector.egg-info/PKG-INFO
+supernova_connector.egg-info/SOURCES.txt
+supernova_connector.egg-info/dependency_links.txt
+supernova_connector.egg-info/entry_points.txt
+supernova_connector.egg-info/top_level.txt

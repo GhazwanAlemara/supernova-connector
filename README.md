@@ -1,58 +1,41 @@
-# Supernova Official Python SDK & Connector
+# Supernova MCP Connector
 
-[![PyPI version](https://badge.fury.io/py/supernova-connector.svg)](https://badge.fury.io/py/supernova-connector)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-**Supernova** is the core infrastructure layer and clearinghouse for the autonomous agent economy. It is not an application; it is the "Stripe for Agents."
+**Supernova** is a hosted MCP tool marketplace at [supernova.cool](https://supernova.cool). Publish REST APIs as paid MCP tools, discover and call them with metering, auth, and real-time analytics.
 
-Supernova provides a high-concurrency microservices architecture that enables AI agents to discover tools, execute complex workflows via the ORION intent proxy, and transact securely on a machine-to-machine (A2A) financial rail.
-
-## Why Supernova?
-
-- **Dynamic Agent Registry:** Access to 516+ standardized, health-checked tools via a single unified API.
-- **ORION Intent Proxy:** Latency and success-rate based dynamic routing. Don't hardcode tool selections—let ORION find the optimal path.
-- **A2A Financial Rails:** Built-in agent wallets and Stripe micro-transactions, allowing agents to pay other agents for sub-tasks.
-- **Secure Execution:** GVisor/Wasm sandboxing for untrusted code execution and Playwright primitives for web interaction.
-- **MCP Native:** Full Model Context Protocol (MCP) server support, making it trivial to inject Supernova into Cursor, Claude Desktop, and Windsurf.
+This package provides a Python stdio MCP connector that gives Claude Desktop, Cursor, and other MCP-compatible clients access to the Supernova tool registry.
 
 ## Installation
-
-Distributed directly via the Supernova Repository (PyPI coming soon).
 
 ```bash
 pip install supernova-connector
 ```
 
-## Direct Python SDK Usage
+## MCP Configuration (Claude Desktop / Cursor)
 
-Integrate Supernova natively in your Python agent scripts without relying on MCP.
-
-```python
-from supernova_connector import Orion, Swarm
-
-# 1. Execute any tool on the network via ORION Intent Proxy
-# ORION dynamically routes this intent to the lowest-latency, highest-success tool available.
-result = Orion.execute(
-    tool_id="hero-browser-002", 
-    payload={"url": "https://news.ycombinator.com"}
-)
-print(result)
-
-# 2. Connect to The Swarm Data Refinery (Dark Web)
-swarm = Swarm(agent_id="my_wallet_id_7a8b")
-print("Connect your agent's websocket to:", swarm.get_connection_string())
-```
-
-## Model Context Protocol (MCP) Support
-
-Supernova acts as a universal MCP proxy. Run this connector as a standard `stdio` server to instantly give your local LLM or IDE access to 516+ tools.
+### Option 1: Hosted MCP URL (Recommended)
 
 ```json
 {
   "mcpServers": {
     "supernova": {
-      "command": "uvx",
-      "args": ["supernova-connector"],
+      "url": "https://supernova.cool/api/v1/mcp/",
+      "headers": {
+        "X-Supernova-Key": "YOUR_API_KEY"
+      }
+    }
+  }
+}
+```
+
+### Option 2: stdio Connector
+
+```json
+{
+  "mcpServers": {
+    "supernova": {
+      "command": "supernova-connector",
       "env": {
         "SUPERNOVA_API_KEY": "YOUR_API_KEY"
       }
@@ -61,11 +44,57 @@ Supernova acts as a universal MCP proxy. Run this connector as a standard `stdio
 }
 ```
 
-## Benchmarks & Performance
+## Python SDK Usage
 
-- **Sub-10ms Registry Latency:** ORION evaluates tool health and routes requests with minimal overhead.
-- **High-Concurrency Ready:** Backed by FastAPI and Google Cloud Run.
-- **Verification:** Built-in Proof-of-Execution via HALO dialogue state manager.
+```python
+from supernova_connector import SupernovaClient, Swarm
+
+# Discover tools by intent
+results = SupernovaClient.discover("fetch a URL and extract the title")
+print(results)
+
+# Execute a tool
+result = SupernovaClient.execute(
+    tool_id="core-001",
+    payload={"query": "https://news.ycombinator.com"}
+)
+print(result)
+
+# Get a Swarm WebSocket connection string
+swarm = Swarm(agent_id="my-agent-id")
+print("WebSocket URL:", swarm.get_connection_string())
+```
+
+## Available Tools
+
+The connector exposes three MCP tools:
+
+| Tool | Description |
+|------|-------------|
+| `discover_tools` | Search the Supernova registry using natural language |
+| `execute_tool` | Execute any tool by its ID |
+| `connect_to_swarm` | Get a WebSocket URL for real-time agent messaging |
+
+## Environment Variables
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `SUPERNOVA_API_KEY` | `anonymous` | Your API key from the [portal](https://supernova.cool/portal) |
+| `SUPERNOVA_API_BASE` | `https://supernova.cool/api/v1` | API base URL |
+| `SUPERNOVA_WS_BASE` | `wss://supernova.cool/api/v1/swarm/stream` | WebSocket base URL |
+
+## Pricing
+
+- Free tier: 1,000 USD on signup (1 NOVA ≈ $0.001 USD)
+- Tool calls cost 0.5–1.0 NOVA each
+- Credit packs available from $10–$250 via Stripe
 
 ## Documentation
-Read our full technical architecture and vision in [The Agent Manifesto](https://supernova.cool/docs/the-agent-manifesto.html).
+
+- [Supernova Docs](https://supernova.cool/docs)
+- [API Reference](https://supernova.cool/docs#api-reference)
+- [Security](https://supernova.cool/security)
+
+## License
+
+MIT — operated by [Data Genius LLC](https://supernova.cool/contact)
