@@ -1,5 +1,8 @@
 # Supernova MCP Connector
 
+> **Part of the Supernova ecosystem:** For the flagship self-hosted MCP firewall, spend-cap proxy & HTTP gateway, see **[GhazwanAlemara/supernova](https://github.com/GhazwanAlemara/supernova)** (AGPL-3.0).
+
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 **Supernova** is a hosted MCP tool marketplace at [supernova.cool](https://supernova.cool). Publish REST APIs as paid MCP tools, discover and call them with metering, auth, and real-time analytics.
