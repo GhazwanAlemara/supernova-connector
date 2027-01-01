@@ -1,0 +1,8 @@
+# Build artifacts belong in the package index, not the repository.
+dist/
+build/
+*.egg-info/
+__pycache__/
+*.pyc
+.venv/
+venv/
